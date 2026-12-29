@@ -18,4 +18,4 @@ body = {
 
 res = httpx.post(url, headers=headers, json=body, timeout=30) 
 print(res.json()["choices"][0]["message"]["content"])
-print(res.json()["usage"])
+print(res.json()["usage"]["total_tokens"])
