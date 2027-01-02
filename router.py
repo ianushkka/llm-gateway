@@ -1,25 +1,23 @@
 import httpx 
+import os 
 
-from gemini_client import geminiCall 
-from groq_client import groqCall 
+from providers import call_provider
 
 def ask(prompt) :
-    try :
-        # caling gemini api
-        output, tokens_used = geminiCall(prompt)
 
-        print("Gemini Output:", output)
-        print("Gemini Tokens Used:", tokens_used)  
+    provider_names = os.getenv("ACTIVE_PROVIDERS").split(",")
 
-        return output, tokens_used, "gemini"
-    except httpx.HTTPError as e :
-        # error declration
-        print("Gemini API call failed.")
-        print("Gemini Error:",e)
+    for name in provider_names :
+        try :
+            output, tokens_used = call_provider(name.strip(), prompt)
 
-        # call groq api if gemini fails
-        groq_output, groq_tokens_used = groqCall(prompt)
+            print(f"{name.capitalize()} Output:", output)
+            print(f"{name.capitalize()} Tokens Used:", tokens_used)  
 
-        print("Groq Output:", groq_output)
-        print("Groq Tokens Used:", groq_tokens_used) 
-        return groq_output, groq_tokens_used, "groq" 
+            return output, tokens_used, name.strip()        
+
+        except httpx.HTTPError as e :
+            print(f"{name.capitalize()} API call failed.")
+            print(f"{name.capitalize()} Error:", e)
+
+    raise RuntimeError("All providers failed")
